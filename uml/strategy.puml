@@ -1,0 +1,55 @@
+@startuml StrategyMode
+interface ShootStrategy{
+    + shoot(int x, int y, int speedY, int power):List<BaseBullet>
+}
+class CircleShoot{
+    +shoot()
+}
+class DStraightShoot{
+    +shoot()
+}
+class StraightShoot{
+    +shoot()
+}
+class NonShoot{
+    +shoot()
+}
+class ScatterShoot{
+    +shoot()
+}
+class HeroStraightShoot{
+    +shoot()
+}
+class HeroCircleShoot{
+    +shoot()
+}
+class HeroScatterShoot{
+    +shoot()
+}   
+ShootStrategy <|-- HeroScatterShoot
+ShootStrategy <|-- HeroCircleShoot
+ShootStrategy <|-- HeroStraightShoot
+ShootStrategy <|-- ScatterShoot
+ShootStrategy <|-- CircleShoot
+ShootStrategy <|-- StraightShoot
+ShootStrategy <|-- NonShoot
+ShootStrategy <|-- DStraightShoot
+
+abstract class AbstractAircraft{
+    - strategy : ShootStrategy
+    + setStrategy(ShootStrategy strategy):void
+    + shoot:List<BaseBullet>
+}
+
+AbstractAircraft o--ShootStrategy
+
+class HeroAircraft
+class EnemyAircraft
+
+AbstractAircraft <|-- HeroAircraft
+AbstractAircraft <|-- EnemyAircraft
+
+class Game
+Game --> AbstractAircraft
+Game --> ShootStrategy
+@enduml

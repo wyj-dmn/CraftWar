@@ -1,0 +1,24 @@
+@startuml PropFactory
+
+class PropFactory {
+    + createProp(String type) : AbstractProp
+}
+
+abstract class AbstractProp {
+    + effect(HeroAircraft hero)
+}
+
+class BombProp
+class FireProp
+class FreezeProp
+class HpProp
+class SuperFireProp
+
+AbstractProp <|-- BombProp
+AbstractProp <|-- FireProp
+AbstractProp <|-- FreezeProp
+AbstractProp <|-- HpProp
+AbstractProp <|-- SuperFireProp
+
+PropFactory ..> AbstractProp : creator
+@enduml

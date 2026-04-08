@@ -1,0 +1,7 @@
+@startuml HeroAircraft
+class HeroAircraft {
+    - static instance : HeroAircraft
+    - HeroAircraft()
+    + static getInstance() : HeroAircraft
+}
+@enduml

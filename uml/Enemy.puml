@@ -1,0 +1,76 @@
+@startuml EnemyFactory
+
+abstract class AbstractAircraft {
+    +forward()
+    +shoot()
+}
+
+class AceEnemy {
+    +forward()
+    +shoot()
+}
+
+class MobEnemy {
+    +forward()
+    +shoot()
+}
+
+class BossEnemy {
+    +forward()
+    +shoot()
+}
+
+class EliteEnemy {
+    +forward()
+    +shoot()
+}
+
+class ElitePlusEnemy {
+    +forward()
+    +shoot()
+}
+
+AbstractAircraft <|-- AceEnemy
+AbstractAircraft <|-- MobEnemy
+AbstractAircraft <|-- BossEnemy
+AbstractAircraft <|-- Eliteenemy
+AbstractAircraft <|-- ElitePlusEnemy
+
+
+
+
+interface EnemyFactory{
+    +CreateEnemy(): AbstractAircraft
+}
+class AceFactory {
+    +createEnemy()
+}
+
+class MobFactory {
+    +createEnemy()
+}
+class BossFactory {
+    +createEnemy()
+}
+
+class EliteFactory {
+    +createEnemy()
+}
+class ElitePlusFactory {
+    +createEnemy()
+}
+
+EnemyFactory <|-- AceFactory
+EnemyFactory <|-- MobFactory
+EnemyFactory <|-- BossFactory
+EnemyFactory <|-- EliteFactory
+EnemyFactory <|-- ElitePlusFactory
+
+
+AceFactory ..> AceEnemy :creator
+MobFactory ..> MobEnemy :creator
+BossFactory ..> BossEnemy :creator
+EliteFactory ..> EliteEnemy :creator
+ElitePlusFactory ..> ElitePlusEnemy :creator
+
+@enduml

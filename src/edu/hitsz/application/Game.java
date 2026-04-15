@@ -13,8 +13,6 @@ import edu.hitsz.factory.AceFactory;
 import edu.hitsz.factory.BossFactory;
 import edu.hitsz.factory.PropFactory;
 
-
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -25,15 +23,16 @@ import java.util.concurrent.*;
 
 /**
  * 游戏主面板，游戏启动
+ * 
  * @author hitsz
  */
 public class Game extends JPanel {
 
     private int backGroundTop = 0;
 
-    //调度器, 用于定时任务调度
+    // 调度器, 用于定时任务调度
     private final Timer timer;
-    //时间间隔(ms)，控制刷新频率
+    // 时间间隔(ms)，控制刷新频率
     private final int timeInterval = 40;
 
     private final HeroAircraft heroAircraft;
@@ -42,23 +41,23 @@ public class Game extends JPanel {
     private final List<BaseBullet> enemyBullets;
     private final List<AbstractProp> props;
 
-    //屏幕中出现的敌机最大数量
+    // 屏幕中出现的敌机最大数量
     private final int enemyMaxNumber = 5;
 
-    //敌机生成周期
-    protected double enemySpawnCycle  =  20;
+    // 敌机生成周期
+    protected double enemySpawnCycle = 20;
     private int enemySpawnCounter = 0;
 
-    //英雄机和敌机射击周期
+    // 英雄机和敌机射击周期
     protected double shootCycle = 20;
     private int shootCounter = 0;
 
-    //当前玩家分数
+    // 当前玩家分数
     private int score = 0;
-    private int BoarderScore=200;
-    //游戏结束标志
+    private int BoarderScore = 200;
+    // 游戏结束标志
     private boolean gameOverFlag = false;
-    //工厂
+    // 工厂
     EnemyFactory Enemyfactory;
 
     public Game() {
@@ -68,7 +67,7 @@ public class Game extends JPanel {
         heroBullets = new LinkedList<>();
         enemyBullets = new LinkedList<>();
         props = new LinkedList<>();
-        //启动英雄机鼠标监听
+        // 启动英雄机鼠标监听
         new HeroController(this, heroAircraft);
 
         this.timer = new Timer("game-action-timer", true);
@@ -85,33 +84,31 @@ public class Game extends JPanel {
             @Override
             public void run() {
 
-                enemySpawnCounter++;//计时
+                enemySpawnCounter++;// 计时
 
-                if (enemySpawnCounter >=enemySpawnCycle) {
-                    enemySpawnCounter = 0;//重新计时，保证每固定帧数刷新
-                    //优先判断BOss
-                    if(score>=BoarderScore){
-                        Enemyfactory=new BossFactory();
-                        AbstractAircraft boss=Enemyfactory.CreateEnemy();
+                if (enemySpawnCounter >= enemySpawnCycle) {
+                    enemySpawnCounter = 0;// 重新计时，保证每固定帧数刷新
+                    // 优先判断BOss
+                    if (score >= BoarderScore) {
+                        Enemyfactory = new BossFactory();
+                        AbstractAircraft boss = Enemyfactory.CreateEnemy();
                         enemyAircrafts.add(boss);
-                        BoarderScore +=200;
-                       
+                        BoarderScore += 200;
+
                     }
                     // 产生普通敌机
                     double random = Math.random();
-                    
+
                     if (enemyAircrafts.size() < enemyMaxNumber) {
-                        
-                        if(random<0.5){
+
+                        if (random < 0.5) {
                             Enemyfactory = new MobFactory();
-                        }
-                        else if(random<0.7){
+                        } else if (random < 0.7) {
                             Enemyfactory = new EliteFactory();
-                        }else if(random<0.95){
-                            Enemyfactory=new ElitePlusFactory();
-                        }
-                        else{
-                            Enemyfactory=new AceFactory();
+                        } else if (random < 0.95) {
+                            Enemyfactory = new ElitePlusFactory();
+                        } else {
+                            Enemyfactory = new AceFactory();
                         }
                         AbstractAircraft enemy = Enemyfactory.CreateEnemy();
                         enemyAircrafts.add(enemy);
@@ -136,24 +133,24 @@ public class Game extends JPanel {
             }
         };
         // 以固定延迟时间进行执行：本次任务执行完成后，延迟 timeInterval 再执行下一次
-        timer.schedule(task,0,timeInterval);
+        timer.schedule(task, 0, timeInterval);
 
     }
 
-    //***********************
-    //      Action 各部分
-    //***********************
+    // ***********************
+    // Action 各部分
+    // ***********************
 
     private void shootAction() {
         shootCounter++;
         if (shootCounter >= shootCycle) {
             shootCounter = 0;
-            //英雄机射击
+            // 英雄机射击
             heroBullets.addAll(heroAircraft.shoot());
             // TODO 敌机射击√
             for (AbstractAircraft enemy : enemyAircrafts) {
-            enemyBullets.addAll(enemy.shoot());
-                }
+                enemyBullets.addAll(enemy.shoot());
+            }
         }
     }
 
@@ -168,14 +165,14 @@ public class Game extends JPanel {
 
     private void aircraftsMoveAction() {
         for (AbstractAircraft enemyAircraft : enemyAircrafts) {
-            enemyAircraft.forward();}
+            enemyAircraft.forward();
+        }
 
-        for(AbstractProp prop:props){
+        for (AbstractProp prop : props) {
             prop.forward();
         }
-        
-    }
 
+    }
 
     /**
      * 碰撞检测：
@@ -186,14 +183,14 @@ public class Game extends JPanel {
     private void crashCheckAction() {
 
         // TODO 敌机子弹攻击英雄机√
-        //后续可能需要根据不同敌机设置频率？
-        for(BaseBullet bullet : enemyBullets){
-            if(bullet.notValid()){
+        // 后续可能需要根据不同敌机设置频率？
+        for (BaseBullet bullet : enemyBullets) {
+            if (bullet.notValid()) {
                 continue;
             }
-            if(heroAircraft.crash(bullet)){
-                 heroAircraft.decreaseHp(bullet.getPower());
-                 bullet.vanish();
+            if (heroAircraft.crash(bullet)) {
+                heroAircraft.decreaseHp(bullet.getPower());
+                bullet.vanish();
             }
         }
 
@@ -217,56 +214,57 @@ public class Game extends JPanel {
                         // TODO 获得分数，产生道具补给
                         score += 10;
 
-                        //Boss特殊处理
-                        if(enemyAircraft instanceof BossEnemy){
-                           String [] types= {"HpProp", "FireProp", "BombProp", "FreezeProp", "SuperFireProp"};
-                           for (int i = 0; i < 3; i++){
-                                String type = types[(int)(Math.random() * types.length)];
-                                AbstractProp prop = PropFactory.createProp(type,enemyAircraft.getLocationX() + (int)(Math.random()*20-10),enemyAircraft.getLocationY());
+                        // Boss特殊处理
+                        if (enemyAircraft instanceof BossEnemy) {
+                            String[] types = { "HpProp", "FireProp", "BombProp", "FreezeProp", "SuperFireProp" };
+                            for (int i = 0; i < 3; i++) {
+                                String type = types[(int) (Math.random() * types.length)];
+                                AbstractProp prop = PropFactory.createProp(type,
+                                        enemyAircraft.getLocationX() + (int) (Math.random() * 20 - 10),
+                                        enemyAircraft.getLocationY());
+                                props.add(prop);
+                            }
+                        } else {
+                            String[] types;
+                            if (enemyAircraft instanceof AceEnemy) {
+                                types = new String[] { "HpProp", "FireProp", "BombProp", "FreezeProp",
+                                        "SuperFireProp" };
+                            } else if (enemyAircraft instanceof ElitePlusEnemy) {
+                                types = new String[] { "HpProp", "FireProp", "BombProp", "SuperFireProp" };
+
+                            } else {
+                                types = null;
+                            }
+                            if (types != null) {
+                                String type = types[(int) (Math.random() * types.length)];
+                                AbstractProp prop = PropFactory.createProp(type, enemyAircraft.getLocationX(),
+                                        enemyAircraft.getLocationY());
                                 props.add(prop);
                             }
                         }
-                        else{
-                            String [] types;
-                        if(enemyAircraft instanceof AceEnemy){
-                            types=new String[]{"HpProp", "FireProp", "BombProp", "FreezeProp", "SuperFireProp"};
-                        }else if(enemyAircraft instanceof ElitePlusEnemy){
-                            types = new String[]{"HpProp", "FireProp", "BombProp", "SuperFireProp"};
-                        
-                        }else{
-                            types=null;
-                        }
-                        if(types !=null){
-                            String type = types[(int)(Math.random()*types.length)];
-                            AbstractProp prop = PropFactory.createProp(type,enemyAircraft.getLocationX(),enemyAircraft.getLocationY());
-                        props.add(prop);
+
                     }
-                        }
-                        
-                        
+
+                    // 英雄机 与 敌机 相撞，均损毁
+                    if (enemyAircraft.crash(heroAircraft) || heroAircraft.crash(enemyAircraft)) {
+                        enemyAircraft.vanish();
+                        heroAircraft.decreaseHp(Integer.MAX_VALUE);
+                    }
                 }
+            }
 
-
-                // 英雄机 与 敌机 相撞，均损毁
-                if (enemyAircraft.crash(heroAircraft) || heroAircraft.crash(enemyAircraft)) {
-                    enemyAircraft.vanish();
-                    heroAircraft.decreaseHp(Integer.MAX_VALUE);
+            // Todo: 我方获得道具，道具生效
+            for (AbstractProp prop : props) {
+                if (prop.notValid()) {
+                    continue;
+                }
+                if (heroAircraft.crash(prop)) {
+                    prop.effect(heroAircraft);
+                    prop.vanish();
                 }
             }
         }
 
-        // Todo: 我方获得道具，道具生效
-        for(AbstractProp prop: props){
-            if(prop.notValid()){
-                continue;
-            }
-            if(heroAircraft.crash(prop)){
-            prop.effect(heroAircraft);
-            prop.vanish();
-        }
-        }
-    }
-        
     }
 
     /**
@@ -279,13 +277,14 @@ public class Game extends JPanel {
         enemyBullets.removeIf(AbstractFlyingObject::notValid);
         heroBullets.removeIf(AbstractFlyingObject::notValid);
         enemyAircrafts.removeIf(AbstractFlyingObject::notValid);
+        props.removeIf(AbstractFlyingObject::notValid);
         // Todo: 删除无效道具
     }
 
     /**
      * 检查游戏是否结束，若结束：关闭线程池
      */
-    private void checkResultAction(){
+    private void checkResultAction() {
         // 游戏结束检查英雄机是否存活
         if (heroAircraft.getHp() <= 0) {
             timer.cancel(); // 取消定时器并终止所有调度任务
@@ -294,9 +293,9 @@ public class Game extends JPanel {
         }
     };
 
-    //***********************
-    //      Paint 各部分
-    //***********************
+    // ***********************
+    // Paint 各部分
+    // ***********************
     /**
      * 重写 paint方法
      * 通过重复调用paint方法，实现游戏动画
@@ -318,13 +317,14 @@ public class Game extends JPanel {
         paintImageWithPositionRevised(g, enemyBullets);
         paintImageWithPositionRevised(g, heroBullets);
         paintImageWithPositionRevised(g, enemyAircrafts);
+        paintImageWithPositionRevised(g, props);
 
         // Todo: 绘制道具
 
         g.drawImage(ImageManager.HERO_IMAGE, heroAircraft.getLocationX() - ImageManager.HERO_IMAGE.getWidth() / 2,
                 heroAircraft.getLocationY() - ImageManager.HERO_IMAGE.getHeight() / 2, null);
 
-        //绘制得分和生命值
+        // 绘制得分和生命值
         paintScoreAndLife(g);
 
     }

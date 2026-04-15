@@ -10,9 +10,10 @@ public class AceEnemy extends AbstractAircraft {
         super(locationX, locationY, speedX, speedY, hp);
         this.bulletSpeedY=6;
         this.power=30;
-        this.strategy=new ScatterShoot();
+        this.strategy=new ScatterShoot();//this = 当前对象（当前实例)
     }
 
+    
     @Override
     public void forward() {
         

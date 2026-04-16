@@ -34,6 +34,7 @@ public class HeroAircraft extends AbstractAircraft {
         this.power=40;
         this.strategy = new HeroStraightShoot();
     }
+    
     public static synchronized HeroAircraft getInstance(){
         if(instance==null){
             instance=new HeroAircraft(Main.WINDOW_WIDTH/2, Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight(), 0, 0, 100);

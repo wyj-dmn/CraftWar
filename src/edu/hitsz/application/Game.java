@@ -13,6 +13,10 @@ import edu.hitsz.factory.AceFactory;
 import edu.hitsz.factory.BossFactory;
 import edu.hitsz.factory.PropFactory;
 
+import edu.hitsz.DAO.ScoreValue;
+import edu.hitsz.DAO.ScoreValueDao;
+import edu.hitsz.DAO.ScoreValueDaoImp;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -59,18 +63,33 @@ public class Game extends JPanel {
     private boolean gameOverFlag = false;
     // 工厂
     EnemyFactory Enemyfactory;
+    //DAO
+    private ScoreValueDao dao;
+    private String filePath;
+    private String playerName;
 
-    public Game() {
+    public Game(String difficulty,String playerName) {
         heroAircraft = HeroAircraft.getInstance();
 
         enemyAircrafts = new LinkedList<>();
         heroBullets = new LinkedList<>();
         enemyBullets = new LinkedList<>();
         props = new LinkedList<>();
+        if(difficulty.equals("easy")){
+            filePath ="easy.txt";
+        }
+        else if(difficulty.equals("medium")){
+            filePath="medium.txt";
+        }
+        else{
+            filePath="hard.txt";
+        }
+        dao = new ScoreValueDaoImp(filePath);
         // 启动英雄机鼠标监听
         new HeroController(this, heroAircraft);
 
         this.timer = new Timer("game-action-timer", true);
+        this.playerName = playerName;
 
     }
 
@@ -280,6 +299,7 @@ public class Game extends JPanel {
         props.removeIf(AbstractFlyingObject::notValid);
         // Todo: 删除无效道具
     }
+    
 
     /**
      * 检查游戏是否结束，若结束：关闭线程池
@@ -289,7 +309,22 @@ public class Game extends JPanel {
         if (heroAircraft.getHp() <= 0) {
             timer.cancel(); // 取消定时器并终止所有调度任务
             gameOverFlag = true;
+            ScoreValue record = new ScoreValue(
+                                                playerName,
+                                                score,
+                                                0,                 // rank先随便，DAO会重排
+                                                (int)(System.currentTimeMillis()/1000)
+                                            );
+            dao.update(record);
+            List<ScoreValue> list = dao.getAll();
+            for(ScoreValue item : list){
+                System.out.println(item.getPlayerName()+","+
+                item.getrank()+","+
+                item.getscore()+","+
+                item.gettime());
+            }
             System.out.println("Game Over!");
+
         }
     };
 

@@ -1,0 +1,36 @@
+@startuml DAO
+class Game
+Game --> ScoreValueDao : use
+
++interface ScoreValueDao{
+    + getAll():List<ScoreValue>
+    + update(newRecord: ScoreValue):void
+    + delete(rank: int):void
+    + writeToFile(List<ScoreValue>)
+}
+class ScoreValueDaoImp{
+    + getAll()
+    + update()
+    + delete()
+    + writeToFile()
+}
+ScoreValueDao <|.. ScoreValueDaoImp
+
+class ScoreValue{
+    - playerName:String  
+    - time:int 
+    - rank:int 
+    - score: int 
+    + ScoreValue(playerName: String, score: int, time: int)
+    + getPlayerName():String 
+    + getTime():int
+    + getRank():int 
+    + getScore():int
+    + setPlayerName(String name):void
+    + setRank(int rank):void 
+    + setTime(int time):void
+    + setScore(int score):void
+}
+ScoreValueDao --> ScoreValue: uses
+
+@enduml

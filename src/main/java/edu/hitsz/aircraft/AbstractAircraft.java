@@ -54,10 +54,12 @@ public abstract class AbstractAircraft extends AbstractFlyingObject {
     public int getLocationY(){
         return locationY;
     }
+    
     //策略设置,在游戏过程中动态切换
     public void setStrategy(ShootStrategy strategy){
         this.strategy=strategy;
     }
+
     //射击方法
     public List<BaseBullet> shoot(){
         if (strategy == null) return new LinkedList<>();

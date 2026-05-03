@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="DifficultyPanel">
+  <grid id="27dc6" binding="DifficultyPanel" layout-manager="GridLayoutManager" row-count="3" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+    <margin top="0" left="0" bottom="0" right="0"/>
+    <constraints>
+      <xy x="20" y="20" width="500" height="400"/>
+    </constraints>
+    <properties>
+      <background color="-5252681"/>
+    </properties>
+    <border type="none"/>
+    <children>
+      <component id="19aca" class="javax.swing.JButton" binding="EASYButton" default-binding="true">
+        <constraints>
+          <grid row="0" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-14935024"/>
+          <foreground color="-9184962"/>
+          <text value="EASY"/>
+        </properties>
+      </component>
+      <vspacer id="9727a">
+        <constraints>
+          <grid row="1" column="1" row-span="2" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+        </constraints>
+      </vspacer>
+      <component id="e041e" class="javax.swing.JButton" binding="MEDIUMButton" default-binding="true">
+        <constraints>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-14940920"/>
+          <foreground color="-2959040"/>
+          <text value="MEDIUM"/>
+        </properties>
+      </component>
+      <component id="eaa44" class="javax.swing.JButton" binding="HARDButton" default-binding="true">
+        <constraints>
+          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-14935024"/>
+          <foreground color="-3722279"/>
+          <text value="HARD"/>
+        </properties>
+      </component>
+    </children>
+  </grid>
+</form>

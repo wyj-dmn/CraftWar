@@ -1,9 +1,15 @@
 package edu.hitsz.application;
 
+import edu.hitsz.Strategy.HeroCircleShoot;
+import edu.hitsz.Strategy.HeroScatterShoot;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.factory.MobFactory;
 import edu.hitsz.prop.AbstractProp;
+import edu.hitsz.prop.BombProp;
+import edu.hitsz.prop.FireProp;
+import edu.hitsz.prop.SuperFireProp;
+import edu.hitsz.thread.MusicThread;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.factory.EnemyFactory;
 
@@ -17,6 +23,9 @@ import edu.hitsz.DAO.ScoreValue;
 import edu.hitsz.DAO.ScoreValueDao;
 import edu.hitsz.DAO.ScoreValueDaoImp;
 
+
+import edu.hitsz.thread.MusicThread;
+import edu.hitsz.thread.FirePowerThread;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -24,14 +33,16 @@ import java.util.*;
 import java.util.List;
 import java.util.Timer;
 import java.util.concurrent.*;
-
+import edu.hitsz.view.GameFrame;
 /**
  * 游戏主面板，游戏启动
  * 
  * @author hitsz
  */
 public class Game extends JPanel {
-
+    private MusicThread bossBgmThread;
+    private String difficulty;
+    private long startTime;
     private int backGroundTop = 0;
 
     // 调度器, 用于定时任务调度
@@ -67,8 +78,17 @@ public class Game extends JPanel {
     private ScoreValueDao dao;
     private String filePath;
     private String playerName;
+    //切换界面
+    private GameFrame fatherFrame;
 
-    public Game(String difficulty,String playerName) {
+    private MusicThread bgmThread;
+
+    public Game(String difficulty,String playerName,GameFrame fatherFrame) {
+        this.difficulty = difficulty;
+        this.playerName = playerName;
+        this.fatherFrame = fatherFrame;
+        this.startTime = System.currentTimeMillis();
+
         heroAircraft = HeroAircraft.getInstance();
 
         enemyAircrafts = new LinkedList<>();
@@ -90,7 +110,11 @@ public class Game extends JPanel {
 
         this.timer = new Timer("game-action-timer", true);
         this.playerName = playerName;
+        this.fatherFrame = fatherFrame;
 
+
+        this.bgmThread = new MusicThread("src/videos/bgm.wav", true);
+        this.bgmThread.start();
     }
 
     /**
@@ -113,6 +137,10 @@ public class Game extends JPanel {
                         AbstractAircraft boss = Enemyfactory.CreateEnemy();
                         enemyAircrafts.add(boss);
                         BoarderScore += 200;
+                        if (bossBgmThread == null) {
+                            bossBgmThread = new MusicThread("src/videos/bgm_boss.wav", true);
+                            bossBgmThread.start();
+                        }
 
                     }
                     // 产生普通敌机
@@ -159,7 +187,10 @@ public class Game extends JPanel {
     // ***********************
     // Action 各部分
     // ***********************
-
+    private void playSound(String fileName) {
+        // false 表示不循环播放，播放完即销毁线程
+        new MusicThread("src/videos/" + fileName, false).start();
+    }
     private void shootAction() {
         shootCounter++;
         if (shootCounter >= shootCycle) {
@@ -232,7 +263,7 @@ public class Game extends JPanel {
                     if (enemyAircraft.notValid()) {
                         // TODO 获得分数，产生道具补给
                         score += 10;
-
+                        playSound("bullet_hit.wav");
                         // Boss特殊处理
                         if (enemyAircraft instanceof BossEnemy) {
                             String[] types = { "HpProp", "FireProp", "BombProp", "FreezeProp", "SuperFireProp" };
@@ -278,6 +309,18 @@ public class Game extends JPanel {
                     continue;
                 }
                 if (heroAircraft.crash(prop)) {
+                    playSound("get_supply.wav");
+
+                    if (prop instanceof BombProp) {
+                        playSound("bomb_explosion.wav");
+                    }
+                    if (prop instanceof FireProp) {
+                        new FirePowerThread(heroAircraft, new HeroScatterShoot()).start();
+                    }
+                    if (prop instanceof SuperFireProp) {
+                        new FirePowerThread(heroAircraft, new HeroCircleShoot()).start();
+                    }
+
                     prop.effect(heroAircraft);
                     prop.vanish();
                 }
@@ -298,6 +341,17 @@ public class Game extends JPanel {
         enemyAircrafts.removeIf(AbstractFlyingObject::notValid);
         props.removeIf(AbstractFlyingObject::notValid);
         // Todo: 删除无效道具
+        enemyAircrafts.removeIf(enemy -> {
+            if (enemy instanceof BossEnemy && enemy.notValid()) {
+                if (bossBgmThread != null) {
+                    bossBgmThread.stopMusic();
+                    bossBgmThread = null;
+                }
+                return true;
+            }
+            return enemy.notValid();
+        });
+
     }
     
 
@@ -309,11 +363,34 @@ public class Game extends JPanel {
         if (heroAircraft.getHp() <= 0) {
             timer.cancel(); // 取消定时器并终止所有调度任务
             gameOverFlag = true;
+            if (bgmThread != null) bgmThread.stopMusic();
+            if (bossBgmThread != null) {
+                bossBgmThread.stopMusic();
+                bossBgmThread = null;
+            }
+            playSound("game_over.wav");
+            int playDuration = (int) ((System.currentTimeMillis() - this.startTime) / 1000);
+
+            this.playerName = JOptionPane.showInputDialog(
+                    null,
+                    "游戏结束，你的分数是: " + score + "\n本局用时: " + playDuration + " 秒\n请输入名字：",
+                    "输入名字",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            if (this.playerName == null || this.playerName.isEmpty()) {
+                this.playerName = "匿名玩家";
+            }
+
+            if (bgmThread != null) {
+            bgmThread.stopMusic(); 
+            }
+            new MusicThread("src/videos/game_over.wav", false).start();
             ScoreValue record = new ScoreValue(
                                                 playerName,
                                                 score,
                                                 0,                 // rank先随便，DAO会重排
-                                                (int)(System.currentTimeMillis()/1000)
+                                                playDuration
                                             );
             dao.update(record);
             List<ScoreValue> list = dao.getAll();
@@ -323,8 +400,9 @@ public class Game extends JPanel {
                 item.getscore()+","+
                 item.gettime());
             }
+            
             System.out.println("Game Over!");
-
+            fatherFrame.goToShowScore(this.difficulty);
         }
     };
 
